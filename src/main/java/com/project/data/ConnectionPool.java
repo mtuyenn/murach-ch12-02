@@ -1,7 +1,7 @@
 package com.project.data;
 
+import java.net.URI;
 import java.sql.*;
-import jakarta.servlet.*;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.sql.DataSource;
@@ -10,12 +10,14 @@ public class ConnectionPool {
     private static ConnectionPool connectionPool = null;
     private static DataSource dataSource = null;
 
-    private ConnectionPool(){
-        try {
-            InitialContext ic = new InitialContext();
-            dataSource = (DataSource)ic.lookup("java:/comp/env/jdbc/murach");
-        } catch (NamingException e) {
-            throw new RuntimeException(e);
+    private ConnectionPool() {
+        if (System.getenv("DATABASE_URL") == null) {
+            try {
+                InitialContext ic = new InitialContext();
+                dataSource = (DataSource) ic.lookup("java:/comp/env/jdbc/murach");
+            } catch (NamingException e) {
+                throw new RuntimeException(e);
+            }
         }
     }
 
@@ -28,8 +30,16 @@ public class ConnectionPool {
 
     public Connection getConnection() {
         try {
+            String databaseUrl = System.getenv("DATABASE_URL");
+            if (databaseUrl != null) {
+                Class.forName("org.postgresql.Driver");
+                URI uri = URI.create(databaseUrl);
+                String[] userInfo = uri.getUserInfo().split(":", 2);
+                String jdbcUrl = "jdbc:postgresql://" + uri.getHost() + ":5432" + uri.getPath();
+                return DriverManager.getConnection(jdbcUrl, userInfo[0], userInfo[1]);
+            }
             return dataSource.getConnection();
-        } catch (SQLException e) {
+        } catch (SQLException | ClassNotFoundException e) {
             throw new RuntimeException(e);
         }
     }
@@ -40,7 +50,7 @@ public class ConnectionPool {
                 c.close();
             }
         } catch (SQLException e) {
-            System.out.println(e);
+            throw new RuntimeException(e);
         }
     }
 }

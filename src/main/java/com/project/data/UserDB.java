@@ -11,7 +11,7 @@ public class UserDB {
         Connection connection = connectionPool.getConnection();
         PreparedStatement ps = null;
 
-        String query = "INSERT INTO User (Email, FirstName, LastName) "
+        String query = "INSERT INTO Users (Email, FirstName, LastName) "
                 + "VALUES (?, ?, ?)";
         try {
             ps = connection.prepareStatement(query);
@@ -33,7 +33,7 @@ public class UserDB {
         Connection connection = connectionPool.getConnection();
         PreparedStatement ps = null;
 
-        String query = "UPDATE User SET "
+        String query = "UPDATE Users SET "
                 + "FirstName = ?, "
                 + "LastName = ? "
                 + "WHERE Email = ?";
@@ -57,7 +57,7 @@ public class UserDB {
         Connection connection = connectionPool.getConnection();
         PreparedStatement ps = null;
 
-        String query = "DELETE FROM User "
+        String query = "DELETE FROM Users "
                 + "WHERE Email = ?";
         try {
             ps = connection.prepareStatement(query);
@@ -78,7 +78,7 @@ public class UserDB {
         PreparedStatement ps = null;
         ResultSet rs = null;
 
-        String query = "SELECT Email FROM User "
+        String query = "SELECT Email FROM Users "
                 + "WHERE Email = ?";
         try {
             ps = connection.prepareStatement(query);
@@ -101,7 +101,7 @@ public class UserDB {
         PreparedStatement ps = null;
         ResultSet rs = null;
 
-        String query = "SELECT * FROM User "
+        String query = "SELECT * FROM Users "
                 + "WHERE Email = ?";
         try {
             ps = connection.prepareStatement(query);
