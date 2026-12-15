@@ -1,36 +1,33 @@
 package com.project.util;
 
-import java.sql.*;
+import jakarta.persistence.EntityManagerFactory;
+import jakarta.persistence.Persistence;
+import java.util.HashMap;
+import java.util.Map;
 
 public class DBUtil {
 
-    public static void closeStatement(Statement s) {
-        try {
-            if (s != null) {
-                s.close();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
+    private static final EntityManagerFactory emf = createEmFactory();
+
+    private static EntityManagerFactory createEmFactory() {
+        String url = System.getenv("DB_URL");
+        String user = System.getenv("DB_USER");
+        String password = System.getenv("DB_PASSWORD");
+
+        // Chạy local -> dùng cấu hình trong persistence.xml
+        if (url == null) {
+            return Persistence.createEntityManagerFactory("emailListPU");
         }
+
+        // Chạy trên Render -> lấy url, user, password từ biến môi trường
+        Map<String, String> props = new HashMap<>();
+        props.put("jakarta.persistence.jdbc.url", url);
+        props.put("jakarta.persistence.jdbc.user", user);
+        props.put("jakarta.persistence.jdbc.password", password);
+        return Persistence.createEntityManagerFactory("emailListPU", props);
     }
 
-    public static void closePreparedStatement(PreparedStatement ps) {
-        try {
-            if (ps != null) {
-                ps.close();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
-    }
-
-    public static void closeResultSet(ResultSet rs) {
-        try {
-            if (rs != null) {
-                rs.close();
-            }
-        } catch (SQLException e) {
-            throw new RuntimeException(e);
-        }
+    public static EntityManagerFactory getEmFactory() {
+        return emf;
     }
 }

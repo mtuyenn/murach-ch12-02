@@ -2,126 +2,74 @@ package com.project.data;
 
 import com.project.model.User;
 import com.project.util.DBUtil;
-import java.sql.*;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.EntityTransaction;
+import jakarta.persistence.NoResultException;
+import jakarta.persistence.TypedQuery;
 
 public class UserDB {
 
-    public static int insert(User user) {
-        ConnectionPool connectionPool = ConnectionPool.getInstance();
-        Connection connection = connectionPool.getConnection();
-        PreparedStatement ps = null;
-
-        String query = "INSERT INTO Users (Email, FirstName, LastName) "
-                + "VALUES (?, ?, ?)";
+    public static void insert(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, user.getEmail());
-            ps.setString(2, user.getFirstname());
-            ps.setString(3, user.getLastname());
-            return ps.executeUpdate();
-        } catch (SQLException e) {
+            em.persist(user);
+            trans.commit();
+        } catch (Exception e) {
             System.out.println(e);
-            return 0;
+            trans.rollback();
         } finally {
-            DBUtil.closePreparedStatement(ps);
-            connectionPool.freeConnection(connection);
+            em.close();
         }
     }
 
-    public static int update(User user) {
-        ConnectionPool connectionPool = ConnectionPool.getInstance();
-        Connection connection = connectionPool.getConnection();
-        PreparedStatement ps = null;
-
-        String query = "UPDATE Users SET "
-                + "FirstName = ?, "
-                + "LastName = ? "
-                + "WHERE Email = ?";
+    public static void update(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, user.getFirstname());
-            ps.setString(2, user.getLastname());
-            ps.setString(3, user.getEmail());
-            return ps.executeUpdate();
-        } catch (SQLException e) {
+            em.merge(user);
+            trans.commit();
+        } catch (Exception e) {
             System.out.println(e);
-            return 0;
+            trans.rollback();
         } finally {
-            DBUtil.closePreparedStatement(ps);
-            connectionPool.freeConnection(connection);
+            em.close();
         }
     }
 
-    public static int delete(User user) {
-        ConnectionPool connectionPool = ConnectionPool.getInstance();
-        Connection connection = connectionPool.getConnection();
-        PreparedStatement ps = null;
-
-        String query = "DELETE FROM Users "
-                + "WHERE Email = ?";
+    public static void delete(User user) {
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        EntityTransaction trans = em.getTransaction();
+        trans.begin();
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, user.getEmail());
-            return ps.executeUpdate();
-        } catch (SQLException e) {
+            em.remove(em.merge(user));
+            trans.commit();
+        } catch (Exception e) {
             System.out.println(e);
-            return 0;
+            trans.rollback();
         } finally {
-            DBUtil.closePreparedStatement(ps);
-            connectionPool.freeConnection(connection);
-        }
-    }
-
-    public static boolean emailExists(String email) {
-        ConnectionPool connectionPool = ConnectionPool.getInstance();
-        Connection connection = connectionPool.getConnection();
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        String query = "SELECT Email FROM Users "
-                + "WHERE Email = ?";
-        try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, email);
-            rs = ps.executeQuery();
-            return rs.next();
-        } catch (SQLException e) {
-            System.out.println(e);
-            return false;
-        } finally {
-            DBUtil.closeResultSet(rs);
-            DBUtil.closePreparedStatement(ps);
-            connectionPool.freeConnection(connection);
+            em.close();
         }
     }
 
     public static User selectUser(String email) {
-        ConnectionPool connectionPool = ConnectionPool.getInstance();
-        Connection connection = connectionPool.getConnection();
-        PreparedStatement ps = null;
-        ResultSet rs = null;
-
-        String query = "SELECT * FROM Users "
-                + "WHERE Email = ?";
+        EntityManager em = DBUtil.getEmFactory().createEntityManager();
+        String qString = "SELECT u FROM User u WHERE u.email = :email";
+        TypedQuery<User> q = em.createQuery(qString, User.class);
+        q.setParameter("email", email);
         try {
-            ps = connection.prepareStatement(query);
-            ps.setString(1, email);
-            rs = ps.executeQuery();
-            User user = null;
-            if (rs.next()) {
-                user = new User();
-                user.setEmail(rs.getString("Email"));
-                user.setFirstname(rs.getString("FirstName"));
-                user.setLastname(rs.getString("LastName"));
-            }
-            return user;
-        } catch (SQLException e) {
-            System.out.println(e);
+            return q.getSingleResult();
+        } catch (NoResultException e) {
             return null;
         } finally {
-            DBUtil.closeResultSet(rs);
-            DBUtil.closePreparedStatement(ps);
-            connectionPool.freeConnection(connection);
+            em.close();
         }
+    }
+
+    public static boolean emailExists(String email) {
+        User u = selectUser(email);
+        return u != null;
     }
 }
