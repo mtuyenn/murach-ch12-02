@@ -48,7 +48,7 @@ public class EmailListServlet extends HttpServlet {
                 UserDB.insert(user);
 
                 String to = email;
-                String from = "minhtuyen220706@gmail.com";
+                String from = System.getenv("MAIL_FROM");
                 String subject = "Welcome to our email list";
                 String body = "Dear " + firstName + ",\n\n"
                         + "Thanks for joining our email list. We'll make sure to send "
