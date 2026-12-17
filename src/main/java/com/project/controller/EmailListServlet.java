@@ -2,6 +2,8 @@ package com.project.controller;
 
 import com.project.data.UserDB;
 import com.project.model.User;
+import com.project.util.MailUtilGmail;
+import jakarta.mail.MessagingException;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -44,6 +46,25 @@ public class EmailListServlet extends HttpServlet {
                 message = "";
                 url = "/thanks.jsp";
                 UserDB.insert(user);
+
+                String to = email;
+                String from = "minhtuyen220706@gmail.com";
+                String subject = "Welcome to our email list";
+                String body = "Dear " + firstName + ",\n\n"
+                        + "Thanks for joining our email list. We'll make sure to send "
+                        + "you announcements about new products and promotions.\n"
+                        + "Have a great day!\n\n"
+                        + "Murach's Email List";
+
+                try {
+                    MailUtilGmail.sendMail(to, from, subject, body, false);
+                } catch (MessagingException e) {
+                    String errorMessage = "ERROR: Unable to send email. "
+                            + "Check Tomcat logs for details.<br>"
+                            + "ERROR MESSAGE: " + e.getMessage();
+                    request.setAttribute("errorMessage", errorMessage);
+                    this.log("Unable to send email. \n" + e.getMessage());
+                }
             }
 
             request.setAttribute("user", user);
